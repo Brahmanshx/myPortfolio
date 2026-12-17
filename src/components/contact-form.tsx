@@ -5,6 +5,7 @@ import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Send } from "lucide-react";
+import { portfolio } from "@/config/portfolio";
 
 const schema = z.object({
   name: z.string().trim().min(2, "Enter your name"),
@@ -16,18 +17,26 @@ const schema = z.object({
 type FormValues = z.infer<typeof schema>;
 
 export function ContactForm() {
-  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error" | "unconfigured">("idle");
+  const [status, setStatus] = useState<"idle" | "loading" | "success" | "error" | "unconfigured" | "offline">("idle");
   const { register, handleSubmit, reset, formState: { errors } } = useForm<FormValues>({ resolver: zodResolver(schema) });
 
   async function submit(values: FormValues) {
     setStatus("loading");
-    const response = await fetch("/api/contact", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(values) });
-    const data = await response.json();
-    if (response.ok) {
-      setStatus("success");
-      reset();
-    } else {
-      setStatus(data.code === "UNCONFIGURED" ? "unconfigured" : "error");
+    try {
+      const response = await fetch("/api/contact", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(values),
+      });
+      const data = await response.json().catch(() => null);
+      if (response.ok) {
+        setStatus("success");
+        reset();
+      } else {
+        setStatus(data?.code === "UNCONFIGURED" ? "unconfigured" : "error");
+      }
+    } catch {
+      setStatus("offline");
     }
   }
 
@@ -47,8 +56,9 @@ export function ContactForm() {
         {status === "loading" ? "Sending..." : "Send message"} <Send size={16} />
       </button>
       {status === "success" && <p className="form-success" role="status">Message sent successfully.</p>}
-      {status === "unconfigured" && <p className="form-error" role="alert">The contact form is not configured yet. Please email me directly.</p>}
-      {status === "error" && <p className="form-error" role="alert">Unable to send your message. Please try again.</p>}
+      {status === "unconfigured" && <p className="form-error" role="alert">Email delivery is not configured yet. Please email <a href={`mailto:${portfolio.email}`}>{portfolio.email}</a> directly.</p>}
+      {status === "error" && <p className="form-error" role="alert">The email service could not deliver your message. Please try again or <a href={`mailto:${portfolio.email}`}>email me directly</a>.</p>}
+      {status === "offline" && <p className="form-error" role="alert">Could not reach the email service. Check your connection or <a href={`mailto:${portfolio.email}`}>email me directly</a>.</p>}
     </form>
   );
 }

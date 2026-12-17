@@ -22,15 +22,25 @@ export async function POST(request: Request) {
 
   try {
     const resend = new Resend(apiKey);
-    await resend.emails.send({
+    const { error } = await resend.emails.send({
       from: process.env.CONTACT_FROM_EMAIL || "Portfolio <onboarding@resend.dev>",
       to,
       replyTo: parsed.data.email,
       subject: `Portfolio: ${parsed.data.subject}`,
       text: `Name: ${parsed.data.name}\nEmail: ${parsed.data.email}\n\n${parsed.data.message}`,
     });
+
+    if (error) {
+      console.error("Resend rejected contact email:", error.name, error.message);
+      return NextResponse.json({ error: "Unable to deliver message", code: "DELIVERY_FAILED" }, { status: 502 });
+    }
+
     return NextResponse.json({ ok: true });
-  } catch {
-    return NextResponse.json({ error: "Unable to send message" }, { status: 502 });
+  } catch (error) {
+    console.error(
+      "Contact email request failed:",
+      error instanceof Error ? error.message : "Unknown error"
+    );
+    return NextResponse.json({ error: "Unable to send message", code: "DELIVERY_FAILED" }, { status: 502 });
   }
 }
