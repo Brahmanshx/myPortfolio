@@ -1,36 +1,58 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Brahmansh Rathore — Developer Portfolio
 
-## Getting Started
+A Next.js App Router portfolio with dark/light themes, project case studies, GitHub API integration and Resend contact delivery.
 
-First, run the development server:
+## Stack
+
+- Next.js and TypeScript
+- Tailwind CSS
+- Framer Motion
+- Lucide React
+- React Hook Form and Zod
+- Resend
+- next-themes
+
+## Run locally
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open `http://localhost:3000`.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Configuration
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+Centralize personal information in `src/config/portfolio.ts`.
 
-## Learn More
+Before publishing, replace remaining placeholder values including:
 
-To learn more about Next.js, take a look at the following resources:
+- `public/resume.pdf`
+- Project repositories and live demo URLs
+- Production domain in `src/app/sitemap.ts` and `src/app/robots.ts`
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Contact email
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Copy `.env.example` to `.env.local`:
 
-## Deploy on Vercel
+```env
+RESEND_API_KEY=re_your_api_key
+CONTACT_TO_EMAIL=brahmanshthakur@gmail.com
+CONTACT_FROM_EMAIL=Portfolio <onboarding@resend.dev>
+```
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+The form reports an unavailable state rather than simulating delivery when credentials are missing.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Validation
+
+```bash
+npm run lint
+npm run build
+```
+
+## Deploy to Vercel
+
+1. Push the repository to GitHub.
+2. Import it in Vercel.
+3. Add the contact environment variables.
+4. Add the production domain and update sitemap/robots domains.
